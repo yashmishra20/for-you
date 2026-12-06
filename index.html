@@ -518,25 +518,38 @@
 
   const finale = document.getElementById('finale');
   let notified = false;
+  const TEST_MODE = location.search.includes('test');
+  function showDebug(msg) {
+    if (!TEST_MODE) return;
+    let d = document.getElementById('dbg');
+    if (!d) {
+      d = document.createElement('pre');
+      d.id = 'dbg';
+      d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#222;color:#0f0;font:12px monospace;padding:10px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';
+      document.body.appendChild(d);
+    }
+    d.textContent += msg + '\n';
+  }
   function notifyYes() {
-    if (notified) return;
+    if (notified && !TEST_MODE) return;
     notified = true;
     const when = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+    showDebug('Sending to email service...');
     try {
       fetch('https://formsubmit.co/ajax/yashmishra6256@gmail.com', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
-          _subject: 'She said YES 💖',
-          message: 'She clicked YES on your apology website!',
+          _subject: TEST_MODE ? 'TEST: apology site' : 'She said YES 💖',
+          message: TEST_MODE ? 'This is a test from you.' : 'She clicked YES on your apology website!',
           time: when + ' (IST)',
           no_attempts_before_yes: String(noCount),
           _template: 'box',
           _captcha: 'false'
-        }),
-        keepalive: true
-      }).catch(() => {});
-    } catch (e) {}
+        })
+      }).then(r => r.text().then(t => showDebug('Reply (' + r.status + '): ' + t)))
+        .catch(e => showDebug('Failed: ' + e));
+    } catch (e) { showDebug('Error: ' + e); }
   }
   yesBtn.addEventListener('click', () => {
     notifyYes();
