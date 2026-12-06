@@ -173,17 +173,20 @@
   }
   .play-btn:hover { transform: translateY(-2px) scale(1.03); }
   .play-btn .ico { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.25); display: grid; place-items: center; font-size: .8rem; }
-  .reel-box { max-height: 0; overflow: hidden; transition: max-height 1s ease; }
-  .reel-box.show { max-height: 900px; }
-  .reel-frame {
-    margin: 26px auto 0; width: 100%; max-width: 360px;
-    background: #fff; padding: 12px 12px 40px; border-radius: 6px;
-    box-shadow: 0 16px 36px rgba(0,0,0,.18); transform: rotate(-1.5deg);
+  .vinyl-wrap { overflow: visible; }
+  .pop-emoji {
+    position: absolute; left: 50%; top: 50%; pointer-events: none; z-index: 3;
+    font-size: 1.7rem; opacity: 0;
+    animation: popOut 2.4s ease-out forwards;
   }
-  .reel-frame iframe { width: 100%; height: 560px; border: 0; border-radius: 4px; background: #fafafa; display: block; }
-  .reel-frame .cap { font-family: "Dancing Script", cursive; font-size: 1.4rem; color: var(--rose-deep); margin-top: 10px; }
-  .reel-note { margin-top: 14px; font-size: .85rem; color: var(--muted); }
-  .reel-note a { color: var(--rose); font-weight: 700; }
+  @keyframes popOut {
+    0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.25) rotate(var(--r)); opacity: 0; }
+  }
+  .song-note { margin-top: 16px; font-size: .95rem; color: var(--muted); min-height: 1.4em; }
+  .song-bar { width: 220px; max-width: 80%; height: 6px; margin: 18px auto 0; background: #fff; border-radius: 999px; overflow: hidden; }
+  .song-bar div { height: 100%; width: 0; background: linear-gradient(90deg, #f783ac, var(--rose-deep)); transition: width .3s linear; }
 
   /* promises */
   .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 26px; }
@@ -307,15 +310,11 @@
       <p class="eyebrow reveal">a song for you</p>
       <h2 class="reveal">Press play, just for a minute</h2>
       <div class="music-card reveal">
-        <div class="vinyl-wrap"><div class="vinyl" id="vinyl"></div></div>
+        <div class="vinyl-wrap" id="vinylWrap"><div class="vinyl" id="vinyl"></div></div>
         <button class="play-btn" id="playBtn"><span class="ico">▶</span><span id="playLabel">Play our song</span></button>
-        <div class="reel-box" id="reelBox">
-          <div class="reel-frame">
-            <iframe id="reelFrame" title="A song for you" loading="lazy" allowtransparency="true" allow="autoplay; encrypted-media; picture-in-picture" scrolling="no"></iframe>
-            <p class="cap">this one's for you ♪</p>
-          </div>
-          <p class="reel-note">Tap ▶ on the video to hear it. Not loading? <a href="https://www.instagram.com/reel/CrllGcfssUs/" target="_blank" rel="noopener">Open it here</a>.</p>
-        </div>
+        <div class="song-bar"><div id="songBar"></div></div>
+        <p class="song-note" id="songNote">this one's for you ♪</p>
+        <audio id="song" src="song.mp3" preload="none"></audio>
       </div>
     </div>
   </section>
@@ -363,7 +362,7 @@
 
 <footer>made with all my love, just for you ♥</footer>
 
-<button id="mini-music" aria-label="Go to our song">♫</button>
+<button id="mini-music" aria-label="Play or pause our song">♫</button>
 
 <!-- ============ FINALE ============ -->
 <div id="finale" role="dialog" aria-modal="true" aria-labelledby="finaleTitle">
@@ -415,34 +414,63 @@
   });
 
   // ---------- music ----------
+  // Second in song.mp3 where the singing starts (change if needed).
+  const SONG_START = 0;
+  const song = document.getElementById('song');
   const playBtn = document.getElementById('playBtn');
-  const reelBox = document.getElementById('reelBox');
-  const reelFrame = document.getElementById('reelFrame');
   const vinyl = document.getElementById('vinyl');
+  const vinylWrap = document.getElementById('vinylWrap');
   const playLabel = document.getElementById('playLabel');
-  let musicOpen = false;
-  playBtn.addEventListener('click', () => {
-    musicOpen = !musicOpen;
-    if (musicOpen) {
-      if (!reelFrame.src) reelFrame.src = 'https://www.instagram.com/reel/CrllGcfssUs/embed/';
-      reelBox.classList.add('show');
-      vinyl.classList.add('spin');
-      playLabel.textContent = 'Hide the song';
-      playBtn.querySelector('.ico').textContent = '❚❚';
-    } else {
-      reelBox.classList.remove('show');
-      vinyl.classList.remove('spin');
-      playLabel.textContent = 'Play our song';
-      playBtn.querySelector('.ico').textContent = '▶';
-    }
-  });
-
+  const songNote = document.getElementById('songNote');
+  const songBar = document.getElementById('songBar');
   const mini = document.getElementById('mini-music');
   const musicSection = document.getElementById('music');
-  mini.addEventListener('click', () => musicSection.scrollIntoView({ behavior: 'smooth' }));
+  const popSet = ['💖', '🎵', '💕', '🎶', '🌸', '✨', '🥰', '💗'];
+  let started = false, popTimer = null;
+
+  function popEmoji() {
+    const e = document.createElement('span');
+    e.className = 'pop-emoji';
+    e.textContent = popSet[Math.floor(Math.random() * popSet.length)];
+    const a = Math.random() * Math.PI * 2, d = 110 + Math.random() * 90;
+    e.style.setProperty('--x', Math.cos(a) * d + 'px');
+    e.style.setProperty('--y', Math.sin(a) * d + 'px');
+    e.style.setProperty('--r', (Math.random() * 90 - 45) + 'deg');
+    vinylWrap.appendChild(e);
+    setTimeout(() => e.remove(), 2500);
+  }
+  function setPlaying(on) {
+    vinyl.classList.toggle('spin', on);
+    playLabel.textContent = on ? 'Pause' : (started ? 'Keep playing' : 'Play our song');
+    playBtn.querySelector('.ico').textContent = on ? '❚❚' : '▶';
+    mini.textContent = on ? '❚❚' : '♫';
+    clearInterval(popTimer);
+    if (on) { popEmoji(); popTimer = setInterval(popEmoji, 450); }
+  }
+  async function toggleSong() {
+    if (!song.paused) { song.pause(); return; }
+    try {
+      if (!started) { song.currentTime = SONG_START; }
+      await song.play();
+      started = true;
+    } catch (err) {
+      songNote.textContent = "couldn't play the song, tap again? 🥺";
+    }
+  }
+  playBtn.addEventListener('click', toggleSong);
+  mini.addEventListener('click', toggleSong);
+  song.addEventListener('loadedmetadata', () => { if (!started && SONG_START) song.currentTime = SONG_START; });
+  song.addEventListener('play', () => { setPlaying(true); songNote.textContent = "this one's for you ♪"; });
+  song.addEventListener('pause', () => setPlaying(false));
+  song.addEventListener('ended', () => { started = false; songBar.style.width = '0'; setPlaying(false); });
+  song.addEventListener('timeupdate', () => {
+    if (song.duration) songBar.style.width = ((song.currentTime - SONG_START) / (song.duration - SONG_START) * 100) + '%';
+  });
+  song.addEventListener('error', () => { songNote.textContent = 'the song is on its way… 🎶'; });
+
   window.addEventListener('scroll', () => {
     const r = musicSection.getBoundingClientRect();
-    mini.classList.toggle('show', r.bottom < 0);
+    mini.classList.toggle('show', r.bottom < 0 || started);
   }, { passive: true });
 
   // ---------- promise cards ----------
@@ -489,7 +517,29 @@
   noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); dodge(); }, { passive: false });
 
   const finale = document.getElementById('finale');
+  let notified = false;
+  function notifyYes() {
+    if (notified) return;
+    notified = true;
+    const when = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+    try {
+      fetch('https://formsubmit.co/ajax/yashmishra6256@gmail.com', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          _subject: 'She said YES 💖',
+          message: 'She clicked YES on your apology website!',
+          time: when + ' (IST)',
+          no_attempts_before_yes: String(noCount),
+          _template: 'box',
+          _captcha: 'false'
+        }),
+        keepalive: true
+      }).catch(() => {});
+    } catch (e) {}
+  }
   yesBtn.addEventListener('click', () => {
+    notifyYes();
     finale.classList.add('show');
     document.body.classList.add('locked');
     for (let i = 0; i < 4; i++) {
