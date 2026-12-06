@@ -530,26 +530,40 @@
     }
     d.textContent += msg + '\n';
   }
+  // Sends a normal (hidden) form post to FormSubmit, which emails you.
   function notifyYes() {
     if (notified && !TEST_MODE) return;
     notified = true;
     const when = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
-    showDebug('Sending to email service...');
-    try {
-      fetch('https://formsubmit.co/ajax/yashmishra6256@gmail.com', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          _subject: TEST_MODE ? 'TEST: apology site' : 'She said YES 💖',
-          message: TEST_MODE ? 'This is a test from you.' : 'She clicked YES on your apology website!',
-          time: when + ' (IST)',
-          no_attempts_before_yes: String(noCount),
-          _template: 'box',
-          _captcha: 'false'
-        })
-      }).then(r => r.text().then(t => showDebug('Reply (' + r.status + '): ' + t)))
-        .catch(e => showDebug('Failed: ' + e));
-    } catch (e) { showDebug('Error: ' + e); }
+    const fields = {
+      _subject: TEST_MODE ? 'TEST: apology site' : 'She said YES 💖',
+      message: TEST_MODE ? 'This is a test from you.' : 'She clicked YES on your apology website!',
+      time: when + ' (IST)',
+      no_attempts_before_yes: String(noCount),
+      _template: 'box',
+      _captcha: 'false'
+    };
+    const name = 'mailFrame' + Date.now();
+    const frame = document.createElement('iframe');
+    frame.name = name;
+    frame.title = 'mail';
+    frame.style.cssText = TEST_MODE
+      ? 'position:fixed;left:8px;right:8px;top:8px;height:55vh;width:calc(100% - 16px);z-index:99;background:#fff;border:3px solid #0a0;border-radius:8px'
+      : 'position:absolute;width:1px;height:1px;left:-9999px;border:0;opacity:0';
+    document.body.appendChild(frame);
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = 'https://formsubmit.co/yashmishra6256@gmail.com';
+    form.target = name;
+    form.style.display = 'none';
+    for (const k in fields) {
+      const i = document.createElement('input');
+      i.type = 'hidden'; i.name = k; i.value = fields[k];
+      form.appendChild(i);
+    }
+    document.body.appendChild(form);
+    showDebug('Sent form to email service. The box above shows its reply.');
+    form.submit();
   }
   yesBtn.addEventListener('click', () => {
     notifyYes();
