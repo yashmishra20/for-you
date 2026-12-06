@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>For You 💌</title>
+<title>For Nutan 💌</title>
 <meta name="description" content="A little letter, just for you." />
-<meta property="og:title" content="For You 💌" />
-<meta property="og:description" content="Open it. Please? 🥺" />
+<meta property="og:title" content="For Nutan 💌" />
+<meta property="og:description" content="Nutan, open it. Please? 🥺" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -267,10 +267,10 @@
 
 <!-- ============ ENVELOPE INTRO ============ -->
 <div id="intro">
-  <h1 class="script">You've got a letter 💌</h1>
+  <h1 class="script">Nutan, you've got a letter 💌</h1>
   <button class="envelope" id="envelope" aria-label="Open the letter">
     <div class="env-back"></div>
-    <div class="env-letter">for you ♥</div>
+    <div class="env-letter">for Nutan ♥</div>
     <div class="env-front"></div>
     <div class="env-flap"></div>
     <div class="seal">♥</div>
@@ -284,7 +284,7 @@
     <div class="wrap">
       <div class="big-heart reveal">💗</div>
       <h1 class="reveal">I'm sorry.</h1>
-      <p class="sub reveal">And I mean it, from the very bottom of my heart.</p>
+      <p class="sub reveal">Nutan, I mean it, from the very bottom of my heart.</p>
       <p class="scroll-cue reveal">scroll down, please? ↓</p>
     </div>
   </section>
@@ -294,12 +294,12 @@
     <div class="wrap">
       <p class="eyebrow reveal">a little letter</p>
       <div class="letter reveal">
-        <p class="greet">My love,</p>
+        <p class="greet">My dearest Nutan,</p>
         <p>I know I upset you, and I hate that I did. You deserve to feel happy, safe and cared for, always, and I wasn't that for you this time.</p>
         <p>I'm not going to make excuses. I was wrong, and I'm sorry for the way I made you feel. You matter more to me than being right ever will.</p>
         <p>You're my favourite person, my calm, the best part of my every day. Things just feel quieter and greyer when you're upset with me.</p>
         <p>So I made you this little corner of the internet, just to say it properly: I'm sorry, and I'll do better.</p>
-        <p class="sign">Yours, always ♥</p>
+        <p class="sign">Yours, always,<br>Yash ♥</p>
       </div>
     </div>
   </section>
@@ -350,7 +350,7 @@
   <section>
     <div class="wrap">
       <div class="big-heart reveal">🥺</div>
-      <h2 class="reveal">So… will you forgive me?</h2>
+      <h2 class="reveal">So, Nutan… will you forgive me?</h2>
       <p class="lead reveal">No pressure. (A little pressure.)</p>
       <div class="btn-row reveal" id="btnRow">
         <button class="yes" id="yesBtn">Yes 💖</button>
@@ -360,15 +360,15 @@
   </section>
 </main>
 
-<footer>made with all my love, just for you ♥</footer>
+<footer>made with all my love by Yash, just for Nutan ♥</footer>
 
 <button id="mini-music" aria-label="Play or pause our song">♫</button>
 
 <!-- ============ FINALE ============ -->
 <div id="finale" role="dialog" aria-modal="true" aria-labelledby="finaleTitle">
   <div class="big-heart">💖</div>
-  <h2 id="finaleTitle">Thank you</h2>
-  <p>You just made me the happiest person alive. I love you, more than words on a screen can ever say.</p>
+  <h2 id="finaleTitle">Thank you, Nutan</h2>
+  <p>You just made Yash the happiest person alive. I love you, more than words on a screen can ever say.</p>
   <p style="margin-top:14px;font-weight:600;">Now come here. I owe you a big hug, and your favourite treat. 🍦</p>
   <button class="close-finale" id="closeFinale">read it all again ↺</button>
 </div>
@@ -535,12 +535,14 @@
     if (notified && !TEST_MODE) return;
     notified = true;
     const when = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+    const tries = noCount === 0 ? 'None, she said Yes straight away! 🥰'
+      : noCount + (noCount === 1 ? ' time' : ' times') + ' (the No button ran away 😄)';
     const fields = {
-      _subject: TEST_MODE ? 'TEST: apology site' : 'She said YES 💖',
-      message: TEST_MODE ? 'This is a test from you.' : 'She clicked YES on your apology website!',
-      time: when + ' (IST)',
-      no_attempts_before_yes: String(noCount),
-      _template: 'box',
+      _subject: TEST_MODE ? 'TEST: Nutan said YES 💖' : 'Nutan said YES 💖',
+      Result: 'Nutan clicked YES and forgave you! 💖',
+      'Times she tried No first': tries,
+      'When': when + ' (IST)',
+      _template: 'table',
       _captcha: 'false'
     };
     const name = 'mailFrame' + Date.now();
@@ -553,7 +555,7 @@
     document.body.appendChild(frame);
     const form = document.createElement('form');
     form.method = 'POST';
-    form.action = 'https://formsubmit.co/yashmishra6256@gmail.com';
+    form.action = 'https://formsubmit.co/64fef874dbf0de327a66cd27566500cb';
     form.target = name;
     form.style.display = 'none';
     for (const k in fields) {
